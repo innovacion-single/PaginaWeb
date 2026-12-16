@@ -11,7 +11,9 @@ Sitio estático (index.html + assets) con una función para avisos (`api/lead.js
 Mientras no configures estas variables, el chat funciona y solo se omite el envío.
 En Project → Settings → Environment Variables:
 
-- `ROUTING` — contactos por área, ej.:
+- `NOTIFY_WHATSAPP` — número que recibe todos los avisos de WhatsApp, en formato internacional sin `+` (México: 52 + 10 dígitos).
+- `NOTIFY_EMAIL` — (opcional) correo que recibe todos los avisos.
+- `ROUTING` — (opcional) contactos por área, si después quieres repartir los avisos, ej.:
   `{"Gastos Médicos":{"email":"gmm@singlebroker.mx","whatsapp":"5213300000000"},"Autos":{...},"default":{...}}`
 - `RESEND_API_KEY` y `MAIL_FROM` — para el correo (resend.com, con el dominio verificado).
 - `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_TEMPLATE` — WhatsApp Business (Meta Cloud API).

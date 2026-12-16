@@ -5,6 +5,8 @@
 // ROUTING          JSON con el contacto de cada área, por ejemplo:
 //                  {"Autos":{"email":"autos@singlebroker.mx","whatsapp":"5213312345678"}, ...}
 //                  Áreas posibles: Gastos Médicos, Vida y Ahorro, Autos, Hogar, Viajes, Empresas
+// NOTIFY_WHATSAPP número único que recibe todos los avisos (formato internacional sin +, ej. 52 + 10 dígitos)
+// NOTIFY_EMAIL     correo único que recibe todos los avisos (opcional)
 // RESEND_API_KEY   clave de https://resend.com para enviar correos
 // MAIL_FROM        remitente verificado, ej. "Asistente Single <asistente@singlebroker.mx>"
 // WHATSAPP_TOKEN   token de la API de WhatsApp Business (Meta Cloud API)
@@ -30,7 +32,10 @@ export default async function handler(req, res) {
 
   let routing = {};
   try { routing = JSON.parse(process.env.ROUTING || '{}'); } catch (e) { routing = {}; }
-  const to = routing[area] || routing.default || {};
+  const to = Object.assign({}, routing[area] || routing.default || {});
+  // NOTIFY_WHATSAPP: si está definido, TODOS los avisos de WhatsApp van a ese número
+  if (process.env.NOTIFY_WHATSAPP) to.whatsapp = process.env.NOTIFY_WHATSAPP;
+  if (process.env.NOTIFY_EMAIL) to.email = process.env.NOTIFY_EMAIL;
   const results = {};
 
   // Correo
