@@ -1,0 +1,71 @@
+// Recibe los datos que reúne Sofi y avisa al encargado del área por correo y WhatsApp.
+// Todo se configura con variables de entorno en Vercel (Settings → Environment Variables).
+// Si falta alguna variable, ese aviso simplemente se omite y la página sigue funcionando.
+//
+// ROUTING          JSON con el contacto de cada área, por ejemplo:
+//                  {"Autos":{"email":"autos@singlebroker.mx","whatsapp":"5213312345678"}, ...}
+//                  Áreas posibles: Gastos Médicos, Vida y Ahorro, Autos, Hogar, Viajes, Empresas
+// RESEND_API_KEY   clave de https://resend.com para enviar correos
+// MAIL_FROM        remitente verificado, ej. "Asistente Single <asistente@singlebroker.mx>"
+// WHATSAPP_TOKEN   token de la API de WhatsApp Business (Meta Cloud API)
+// WHATSAPP_PHONE_ID  id del número de WhatsApp Business que envía
+// WHATSAPP_TEMPLATE  nombre de la plantilla aprobada (WhatsApp exige plantilla para escribir primero)
+//                    con 2 variables: {{1}} = área, {{2}} = resumen del prospecto
+
+const FIELDS = [
+  ['Nombre', 'nombre'], ['Seguro', 'tipo'], ['Para', 'paraQuien'], ['Edad / unidades', 'edad'],
+  ['C.P.', 'cp'], ['Póliza actual', 'polizaDet'], ['Prioridad', 'prioridad'],
+  ['WhatsApp', 'whats'], ['Correo', 'correo'], ['Horario', 'horario']
+];
+
+const clean = (v) => String(v == null ? '' : v).replace(/[<>]/g, '').slice(0, 200);
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return res.status(405).json({ ok: false });
+
+  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+  const area = clean(body.area) || 'Seguros';
+  const lines = FIELDS.map(([label, key]) => [label, clean(body[key]) || '—']);
+  if (!body.polizaDet && body.poliza) lines[5][1] = body.poliza.startsWith('No') ? 'No tiene' : 'Sí';
+
+  let routing = {};
+  try { routing = JSON.parse(process.env.ROUTING || '{}'); } catch (e) { routing = {}; }
+  const to = routing[area] || routing.default || {};
+  const results = {};
+
+  // Correo
+  if (process.env.RESEND_API_KEY && process.env.MAIL_FROM && to.email) {
+    const html = '<h2 style="font-family:sans-serif;color:#0C1E42">Nuevo prospecto de ' + area + '</h2>' +
+      '<table style="font-family:sans-serif;font-size:14px;border-collapse:collapse">' +
+      lines.map(([k, v]) => '<tr><td style="padding:6px 16px 6px 0;color:#5B6B85">' + k + '</td><td style="padding:6px 0">' + v + '</td></tr>').join('') +
+      '</table><p style="font-family:sans-serif;font-size:13px;color:#5B6B85">Generado por el asistente de singlebroker.mx</p>';
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: process.env.MAIL_FROM, to: [to.email], subject: 'Nuevo prospecto de ' + area + ': ' + lines[0][1], html })
+    });
+    results.email = r.ok;
+  }
+
+  // WhatsApp
+  if (process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_ID && process.env.WHATSAPP_TEMPLATE && to.whatsapp) {
+    const resumen = lines.map(([k, v]) => k + ': ' + v).join(' · ');
+    const r = await fetch('https://graph.facebook.com/v21.0/' + process.env.WHATSAPP_PHONE_ID + '/messages', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + process.env.WHATSAPP_TOKEN, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        to: to.whatsapp,
+        type: 'template',
+        template: {
+          name: process.env.WHATSAPP_TEMPLATE,
+          language: { code: 'es_MX' },
+          components: [{ type: 'body', parameters: [{ type: 'text', text: area }, { type: 'text', text: resumen }] }]
+        }
+      })
+    });
+    results.whatsapp = r.ok;
+  }
+
+  return res.status(200).json({ ok: true, results });
+}
