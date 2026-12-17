@@ -16,9 +16,10 @@
 
 const FIELDS = [
   ['Nombre', 'nombre'], ['Seguro', 'tipo'], ['Para', 'paraQuien'], ['Edad / unidades', 'edad'],
-  ['C.P.', 'cp'], ['Póliza actual', 'polizaDet'], ['Prioridad', 'prioridad'],
-  ['WhatsApp', 'whats'], ['Correo', 'correo'], ['Horario', 'horario']
+  ['C.P.', 'cp'], ['Póliza actual', 'polizaDet'], ['Vence', 'vence'], ['Quiere contratar', 'urgencia'],
+  ['Le importa más', 'prioridad'], ['WhatsApp', 'whats'], ['Correo', 'correo'], ['Horario', 'horario']
 ];
+const PRIORITY_COLORS = { Alta: '#C62828', Media: '#E8A317', Baja: '#5B6B85' };
 
 const clean = (v) => String(v == null ? '' : v).replace(/[<>]/g, '').slice(0, 200);
 
@@ -29,6 +30,10 @@ export default async function handler(req, res) {
   const area = clean(body.area) || 'Seguros';
   const lines = FIELDS.map(([label, key]) => [label, clean(body[key]) || '—']);
   if (!body.polizaDet && body.poliza) lines[5][1] = body.poliza.startsWith('No') ? 'No tiene' : 'Sí';
+  if (!body.polizaDet) lines[6][1] = 'No aplica';
+  const prioridad = ['Alta', 'Media', 'Baja'].includes(body.prioridadLead) ? body.prioridadLead : 'Media';
+  const venceTxt = body.vence && body.vence !== 'No lo sé' ? ' · su póliza vence ' + clean(body.vence).toLowerCase() : '';
+  const subject = 'Prioridad ' + prioridad.toLowerCase() + ' · ' + area + ' · ' + lines[0][1] + venceTxt;
 
   let routing = {};
   try { routing = JSON.parse(process.env.ROUTING || '{}'); } catch (e) { routing = {}; }
@@ -55,21 +60,22 @@ export default async function handler(req, res) {
 
   // Correo
   if (process.env.RESEND_API_KEY && process.env.MAIL_FROM && to.email) {
-    const html = '<h2 style="font-family:sans-serif;color:#0C1E42">Nuevo prospecto de ' + area + '</h2>' +
+    const html = '<p style="margin:0 0 8px"><span style="display:inline-block;padding:5px 12px;border-radius:999px;background:' + PRIORITY_COLORS[prioridad] + ';color:#FFFFFF;font-family:sans-serif;font-size:13px;font-weight:700">Prioridad ' + prioridad.toLowerCase() + '</span></p>' +
+      '<h2 style="font-family:sans-serif;color:#0C1E42;margin-top:0">Nuevo prospecto de ' + area + '</h2>' +
       '<table style="font-family:sans-serif;font-size:14px;border-collapse:collapse">' +
       lines.map(([k, v]) => '<tr><td style="padding:6px 16px 6px 0;color:#5B6B85">' + k + '</td><td style="padding:6px 0">' + v + '</td></tr>').join('') +
       '</table>' + (buttons ? '<div style="margin:20px 0 4px">' + buttons + '</div>' : '') + '<p style="font-family:sans-serif;font-size:13px;color:#5B6B85">Generado por el asistente de singlebroker.mx</p>';
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: process.env.MAIL_FROM, to: [to.email], subject: 'Nuevo prospecto de ' + area + ': ' + lines[0][1], html })
+      body: JSON.stringify({ from: process.env.MAIL_FROM, to: [to.email], subject, html })
     });
     results.email = r.ok;
   }
 
   // WhatsApp
   if (process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_ID && process.env.WHATSAPP_TEMPLATE && to.whatsapp) {
-    const resumen = lines.map(([k, v]) => k + ': ' + v).join(' · ');
+    const resumen = 'Prioridad ' + prioridad.toLowerCase() + ' · ' + lines.map(([k, v]) => k + ': ' + v).join(' · ');
     const r = await fetch('https://graph.facebook.com/v21.0/' + process.env.WHATSAPP_PHONE_ID + '/messages', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + process.env.WHATSAPP_TOKEN, 'Content-Type': 'application/json' },

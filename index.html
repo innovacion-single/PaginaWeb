@@ -364,8 +364,10 @@ html{scroll-behavior:smooth}
     inicio: () => ({ text: 'Hola, soy Sofi, la asistente virtual de Single.\nTe ayudo a reunir lo necesario para tu cotización y en unos minutos te contacta un asesor de nuestro equipo.\n\n¿Qué seguro estás buscando?', key: 'tipo', options: Object.keys(AREAS), next: () => 'paraQuien' }),
     paraQuien: () => ({ text: 'Perfecto. ¿Es para ti, para tu familia o para tu empresa?', key: 'paraQuien', options: ['Para mí', 'Para mi familia', 'Para mi empresa'], next: () => 'poliza' }),
     poliza: () => ({ text: '¿Actualmente tienes una póliza de este seguro?', key: 'poliza', options: ['Sí, ya tengo una', 'No, sería la primera'], next: (v) => (v.startsWith('Sí') ? 'polizaDet' : 'prioridad') }),
-    polizaDet: () => ({ text: '¿Con qué aseguradora la tienes y cuándo vence?', key: 'polizaDet', input: 'Ej. GNP, vence en marzo', next: () => 'prioridad' }),
-    prioridad: () => ({ text: 'Al elegir tu seguro, ¿qué es lo más importante para ti?', key: 'prioridad', options: ['Un buen precio', 'La cobertura más completa', 'Que me atiendan bien en un siniestro'], next: () => 'aviso' }),
+    polizaDet: () => ({ text: '¿Con qué aseguradora la tienes?', key: 'polizaDet', input: 'Ej. GNP', next: () => 'vence' }),
+    vence: () => ({ text: '¿Y cuándo vence?', key: 'vence', options: ['Este mes', 'En 1 a 3 meses', 'En más de 3 meses', 'No lo sé'], next: () => 'prioridad' }),
+    prioridad: () => ({ text: 'Al elegir tu seguro, ¿qué es lo más importante para ti?', key: 'prioridad', options: ['Un buen precio', 'La cobertura más completa', 'Que me atiendan bien en un siniestro'], next: () => 'urgencia' }),
+    urgencia: () => ({ text: '¿Qué tan pronto te gustaría contratar?', key: 'urgencia', options: ['Esta semana', 'Este mes', 'Solo estoy comparando'], next: () => 'aviso' }),
     aviso: () => ({ text: 'Para que un asesor te contacte necesito algunos datos. Solo los usamos para tu cotización, conforme a nuestro aviso de privacidad. ¿Estás de acuerdo?', key: 'aviso', options: ['Sí, acepto', 'Prefiero no dar mis datos'], next: (v) => (v === 'Sí, acepto' ? 'nombre' : 'sinDatos') }),
     nombre: () => ({ text: 'Gracias. ¿Cómo te llamas?', key: 'nombre', input: 'Tu nombre', next: () => 'edad' }),
     edad: () => ({ text: 'Mucho gusto, ' + data.nombre + (isEmp() ? '. ¿Cuántas personas o vehículos quieres asegurar?' : '. ¿Qué edad tiene la persona que se va a asegurar?'), key: 'edad', input: isEmp() ? 'Ej. 25 colaboradores' : 'Ej. 38', next: () => 'cp' }),
@@ -421,8 +423,15 @@ html{scroll-behavior:smooth}
     later(() => ask(st.next(val)), 250);
   }
 
+  function priority() {
+    if (data.urgencia === 'Esta semana' || data.vence === 'Este mes') return 'Alta';
+    if (data.urgencia === 'Este mes' || data.vence === 'En 1 a 3 meses') return 'Media';
+    return 'Baja';
+  }
+
   async function finish() {
     const area = AREAS[data.tipo] || 'Seguros';
+    data.prioridadLead = priority();
     bubble('bot', 'Listo, ' + data.nombre + '. Ya le pasé tus datos a nuestro equipo de ' + area + '. Un asesor te contactará por WhatsApp en el horario que elegiste.\n\nGracias por confiar en Single.');
     try {
       await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ area }, data)) });
