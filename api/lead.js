@@ -38,12 +38,27 @@ export default async function handler(req, res) {
   if (process.env.NOTIFY_EMAIL) to.email = process.env.NOTIFY_EMAIL;
   const results = {};
 
+  // Botones para contactar al cliente directo desde el correo
+  const digits = String(body.whats || '').replace(/\D/g, '');
+  const waNumber = digits.length === 10 ? '52' + digits : digits;
+  const firstName = clean(body.nombre).split(' ')[0] || '';
+  const waText = encodeURIComponent('Hola ' + firstName + ', te escribo de Single Broker. Recibimos tu solicitud de cotización de ' + (clean(body.tipo) || 'seguro').toLowerCase() + '.');
+  const waLink = waNumber ? 'https://wa.me/' + waNumber + '?text=' + waText : '';
+  const mail = clean(body.correo);
+  const mailLink = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)
+    ? 'mailto:' + mail + '?subject=' + encodeURIComponent('Tu cotización de ' + (clean(body.tipo) || 'seguro') + ' · Single Broker') + '&body=' + encodeURIComponent('Hola ' + firstName + ',\n\n')
+    : '';
+  const btn = (href, label, bg, color) => href
+    ? '<a href="' + href + '" style="display:inline-block;margin:0 8px 8px 0;padding:12px 20px;border-radius:999px;background:' + bg + ';color:' + color + ';font-family:sans-serif;font-size:14px;font-weight:700;text-decoration:none">' + label + '</a>'
+    : '';
+  const buttons = btn(waLink, 'Escribirle por WhatsApp', '#25D366', '#FFFFFF') + btn(mailLink, 'Responderle por correo', '#0C1E42', '#FFFFFF');
+
   // Correo
   if (process.env.RESEND_API_KEY && process.env.MAIL_FROM && to.email) {
     const html = '<h2 style="font-family:sans-serif;color:#0C1E42">Nuevo prospecto de ' + area + '</h2>' +
       '<table style="font-family:sans-serif;font-size:14px;border-collapse:collapse">' +
       lines.map(([k, v]) => '<tr><td style="padding:6px 16px 6px 0;color:#5B6B85">' + k + '</td><td style="padding:6px 0">' + v + '</td></tr>').join('') +
-      '</table><p style="font-family:sans-serif;font-size:13px;color:#5B6B85">Generado por el asistente de singlebroker.mx</p>';
+      '</table>' + (buttons ? '<div style="margin:20px 0 4px">' + buttons + '</div>' : '') + '<p style="font-family:sans-serif;font-size:13px;color:#5B6B85">Generado por el asistente de singlebroker.mx</p>';
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
