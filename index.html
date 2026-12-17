@@ -46,12 +46,21 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .msg{animation:pop .35s ease-out both}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#0C1E42;animation:blink 1.2s infinite}
 .opt{transition:background .2s,color .2s,transform .2s}.opt:hover{background:#89DD8F !important;color:#0C1E42 !important;transform:translateY(-1px)}
-.tile .tile-bar{display:none}.tile[aria-selected="true"] .tile-bar{display:block}
 .chatpop[hidden]{display:none !important}
 .bot{align-self:flex-start;max-width:85%;background:#fff;border:1px solid #DCE3EE;border-radius:4px 16px 16px 16px;padding:11px 14px;font-size:15px;line-height:1.45;white-space:pre-line}
 .usr{align-self:flex-end;max-width:80%;background:#0C1E42;color:#fff;border-radius:16px 4px 16px 16px;padding:11px 14px;font-size:15px;line-height:1.45}
 .chip{cursor:pointer;font:600 14px Chivo,sans-serif;color:#0C1E42;background:#fff;border:1.5px solid #89DD8F;border-radius:999px;padding:9px 15px}
 html{scroll-behavior:smooth}
+.cf{position:relative;height:540px;margin-top:44px;perspective:1700px;outline:none}
+.cf-card{position:absolute;left:50%;top:10px;width:340px;height:500px;margin-left:-170px;box-sizing:border-box;padding:24px;border-radius:26px;display:flex;flex-direction:column;cursor:pointer;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.75,.2,1),opacity .7s ease,filter .7s ease;box-shadow:0 30px 60px rgba(0,0,0,.35);will-change:transform}
+.cf-card.is-active{cursor:default}
+.cf-go{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;transition:transform .25s}
+.cf-go:hover{transform:scale(1.08)}
+.cf-nav{width:46px;height:46px;border-radius:50%;border:1.5px solid #264370;background:transparent;color:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,border-color .2s}
+.cf-nav:hover{background:#264370;border-color:#89DD8F}
+@media (max-width:700px){.cf{height:520px}.cf-card{width:290px;margin-left:-145px;height:480px}}
+@media (prefers-reduced-motion:reduce){.cf-card{transition:none}}
+
 @media (max-width:600px){.chatpop{right:16px !important;bottom:96px !important}}
 </style>
 </head>
@@ -105,60 +114,78 @@ html{scroll-behavior:smooth}
 </div>
 
 <!-- SELECTOR -->
-<section id="seguros" style="max-width: 1240px; margin: 0 auto; padding: 112px 32px 96px">
-  <h2 style="margin: 0; font-family: Chivo, sans-serif; font-weight: 900; font-size: 46px; line-height: 1.08; letter-spacing: -1px">¿Qué quieres proteger?</h2>
-  <p style="margin: 16px 0 40px; font-size: 19px; color: #FFFFFF; max-width: 640px">Comparamos las opciones de las principales aseguradoras, te explicamos la letra chica y te acompañamos en cada siniestro hasta que se resuelva.</p>
-  <div role="tablist" aria-label="Tipos de seguro" class="g4" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 44px">
-    <button role="tab" data-pick="gmm" aria-selected="true" class="tile" style="cursor: pointer; position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 22px 20px; border-radius: 16px; border: 1px solid #264370; background: transparent; color: #FFFFFF; font: 600 15px Chivo, sans-serif; text-align: left">
-      <svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#89DD8F" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M11 2.5h10v8.5h8.5v10H21v8.5H11V21H2.5V11H11z"/><path d="M14 5.5h4v8.5h8.5v4H18v8.5h-4V18H5.5v-4H14z"/></svg>Gastos médicos
-      <span class="tile-bar" style="position: absolute; left: 20px; right: 20px; bottom: -1px; height: 3px; border-radius: 3px; background: #89DD8F"></span>
-    </button>
-    <button role="tab" data-pick="vida" aria-selected="false" class="tile" style="cursor: pointer; position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 22px 20px; border-radius: 16px; border: 1px solid #264370; background: transparent; color: #FFFFFF; font: 600 15px Chivo, sans-serif; text-align: left">
-      <svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#89DD8F" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M16 29C9 24.5 2.5 19 2.5 11.5a7 7 0 0 1 13.5-2.6a7 7 0 0 1 13.5 2.6C29.5 19 23 24.5 16 29z"/><path d="M16 24.8C11 21.3 6.3 17.2 6.3 11.7a3.4 3.4 0 0 1 6.8-.6L16 15.3l2.9-4.2a3.4 3.4 0 0 1 6.8.6c0 5.5-4.7 9.6-9.7 13.1z"/></svg>Vida / Ahorro
-      <span class="tile-bar" style="position: absolute; left: 20px; right: 20px; bottom: -1px; height: 3px; border-radius: 3px; background: #89DD8F"></span>
-    </button>
-    <button role="tab" data-pick="auto" aria-selected="false" class="tile" style="cursor: pointer; position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 22px 20px; border-radius: 16px; border: 1px solid #264370; background: transparent; color: #FFFFFF; font: 600 15px Chivo, sans-serif; text-align: left">
-      <svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#89DD8F" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 22.5v-6l4-7.5h17.5l5.5 7.5v6h-2.5"/><path d="M5.5 22.5h-3"/><path d="M12.5 22.5h7"/><path d="M6.5 16.5l2.8-4.8h13.2l3.6 4.8z"/><circle cx="9" cy="22.5" r="3.5"/><circle cx="9" cy="22.5" r="1"/><circle cx="23" cy="22.5" r="3.5"/><circle cx="23" cy="22.5" r="1"/></svg>Automóvil
-      <span class="tile-bar" style="position: absolute; left: 20px; right: 20px; bottom: -1px; height: 3px; border-radius: 3px; background: #89DD8F"></span>
-    </button>
-    <button role="tab" data-pick="hogar" aria-selected="false" class="tile" style="cursor: pointer; position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 22px 20px; border-radius: 16px; border: 1px solid #264370; background: transparent; color: #FFFFFF; font: 600 15px Chivo, sans-serif; text-align: left">
-      <svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#89DD8F" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 14L16 3l13.5 11v15.5h-27z"/><path d="M6.5 15.8L16 8l9.5 7.8v13.7"/><path d="M6.5 29.5V15.8"/><path d="M12.5 29.5v-7a3.5 3.5 0 0 1 7 0v7"/></svg>Hogar
-      <span class="tile-bar" style="position: absolute; left: 20px; right: 20px; bottom: -1px; height: 3px; border-radius: 3px; background: #89DD8F"></span>
-    </button>
-    <button role="tab" data-pick="viaje" aria-selected="false" class="tile" style="cursor: pointer; position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 22px 20px; border-radius: 16px; border: 1px solid #264370; background: transparent; color: #FFFFFF; font: 600 15px Chivo, sans-serif; text-align: left">
-      <svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#89DD8F" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="10" width="26" height="19" rx="4"/><rect x="7" y="14" width="18" height="11" rx="1.5"/><path d="M11 10V7.5a5 5 0 0 1 10 0V10"/><path d="M14 10V7.8a2 2 0 0 1 4 0V10"/></svg>Viajes
-      <span class="tile-bar" style="position: absolute; left: 20px; right: 20px; bottom: -1px; height: 3px; border-radius: 3px; background: #89DD8F"></span>
-    </button>
-    <button role="tab" data-pick="empresa" aria-selected="false" class="tile" style="cursor: pointer; position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 22px 20px; border-radius: 16px; border: 1px solid #264370; background: transparent; color: #FFFFFF; font: 600 15px Chivo, sans-serif; text-align: left">
-      <svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#89DD8F" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 29.5V3h24v26.5"/><path d="M8 29.5V7h16v22.5"/><path d="M2 29.5h28"/><path d="M13 29.5v-6a3 3 0 0 1 6 0v6"/><path d="M12 12h8M12 17h8"/></svg>Empresas
-      <span class="tile-bar" style="position: absolute; left: 20px; right: 20px; bottom: -1px; height: 3px; border-radius: 3px; background: #89DD8F"></span>
-    </button>
+<section id="seguros" style="padding: 112px 0 96px; overflow: hidden">
+  <div style="max-width: 1240px; margin: 0 auto; padding: 0 32px; text-align: center">
+    <h2 style="margin: 0; font-family: Chivo, sans-serif; font-weight: 900; font-size: 46px; line-height: 1.08; letter-spacing: -1px">¿Qué quieres proteger?</h2>
+    <p style="margin: 16px auto 0; font-size: 19px; color: #FFFFFF; max-width: 640px">Comparamos las opciones de las principales aseguradoras, te explicamos la letra chica y te acompañamos en cada siniestro hasta que se resuelva.</p>
+    <p style="margin: 14px 0 0; font-size: 14px; color: rgba(255,255,255,.6)">Pasa el cursor, desliza o usa las flechas para ver cada seguro.</p>
   </div>
-  <div class="g2" role="tabpanel" style="display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px">
-    <div style="padding: 24px 0">
-      <div style="font-size: 14px; color: #89DD8F; font-weight: 600; margin-bottom: 12px"><span id="p-kicker">Planes nacionales e internacionales</span></div>
-      <h3 style="margin: 0 0 16px; font-family: Chivo, sans-serif; font-size: 34px; line-height: 1.12; font-weight: 700" id="p-title">Que una enfermedad no se convierta en un problema financiero.</h3>
-      <p style="margin: 0 0 28px; color: rgba(255,255,255,.78)" id="p-text">Cubre gastos hospitalarios, honorarios médicos, cirugías, medicamentos, estudios de laboratorio e imagen y rehabilitación por accidente o enfermedad, según el plan que elijas.</p>
-      <a href="#chat" data-open-chat class="btn" style="display: inline-block; background: #89DD8F; color: #0C1E42; font-weight: 700; padding: 14px 26px; border-radius: 999px; font-size: 15px"><span id="p-cta">Cotizar gastos médicos</span></a>
-    </div>
-    <div style="padding: 24px 0; display: flex; flex-direction: column; justify-content: center; gap: 18px">
-      <div id="p-points" style="display: contents">
-        <div style="display: flex; gap: 16px; align-items: flex-start">
-          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" style="flex: none; margin-top: 2px"><g fill="none" stroke="#89DD8F" stroke-width="2.2"><path d="M21 14V9A8 8 0 0 0 5 9v5"></path><path d="M16 14V9a3 3 0 0 0-6 0v5"></path><path d="M5 18h16"></path></g></svg>
-          <span style="color: #FFFFFF">Planes con cobertura en México o en el extranjero</span>
-        </div>
-      
-        <div style="display: flex; gap: 16px; align-items: flex-start">
-          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" style="flex: none; margin-top: 2px"><g fill="none" stroke="#89DD8F" stroke-width="2.2"><path d="M21 14V9A8 8 0 0 0 5 9v5"></path><path d="M16 14V9a3 3 0 0 0-6 0v5"></path><path d="M5 18h16"></path></g></svg>
-          <span style="color: #FFFFFF">Revisamos tu póliza actual antes de cambiar</span>
-        </div>
-      
-        <div style="display: flex; gap: 16px; align-items: flex-start">
-          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" style="flex: none; margin-top: 2px"><g fill="none" stroke="#89DD8F" stroke-width="2.2"><path d="M21 14V9A8 8 0 0 0 5 9v5"></path><path d="M16 14V9a3 3 0 0 0-6 0v5"></path><path d="M5 18h16"></path></g></svg>
-          <span style="color: #FFFFFF">Te ayudamos con reembolsos y programación de cirugías</span>
-        </div>
+  <div id="cf" class="cf" tabindex="0" aria-label="Tipos de seguro">
+    <article class="cf-card" data-i="0" aria-roledescription="tarjeta" aria-label="Gastos médicos" style="background:#89DD8F;color:#0C1E42">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#0C1E42" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M11 2.5h10v8.5h8.5v10H21v8.5H11V21H2.5V11H11z"/><path d="M14 5.5h4v8.5h8.5v4H18v8.5h-4V18H5.5v-4H14z"/></svg>
+        <a href="#chat" data-open-chat class="cf-go" aria-label="Cotizar gastos médicos" style="background:#0C1E42;color:#89DD8F"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
       </div>
-    </div>
+      <div style="font-size:13px;font-weight:700;letter-spacing:.2px;margin:18px 0 6px;color:rgba(12,30,66,.72)">Gastos médicos</div>
+      <h3 style="margin:0 0 10px;font-family:Chivo,sans-serif;font-size:25px;line-height:1.12;font-weight:900">Que una enfermedad no se convierta en un problema financiero.</h3>
+      <p style="margin:0;font-size:14.5px;line-height:1.5;color:rgba(12,30,66,.72)">Hospital, honorarios médicos, cirugías, medicamentos y estudios por accidente o enfermedad, según tu plan.</p>
+      <ul style="list-style:none;margin:auto 0 0;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.55);font-size:14px;font-weight:600"><li style="display:flex;gap:10px;align-items:center;padding:7px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0C1E42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Cobertura en México o en el extranjero</span></li><li style="display:flex;gap:10px;align-items:center;padding:7px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0C1E42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Revisamos tu póliza actual</span></li><li style="display:flex;gap:10px;align-items:center;padding:7px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0C1E42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Te ayudamos con reembolsos</span></li></ul>
+    </article>
+    <article class="cf-card" data-i="1" aria-roledescription="tarjeta" aria-label="Vida / Ahorro" style="background:#FFFFFF;color:#0C1E42">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#0C1E42" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M16 29C9 24.5 2.5 19 2.5 11.5a7 7 0 0 1 13.5-2.6a7 7 0 0 1 13.5 2.6C29.5 19 23 24.5 16 29z"/><path d="M16 24.8C11 21.3 6.3 17.2 6.3 11.7a3.4 3.4 0 0 1 6.8-.6L16 15.3l2.9-4.2a3.4 3.4 0 0 1 6.8.6c0 5.5-4.7 9.6-9.7 13.1z"/></svg>
+        <a href="#chat" data-open-chat class="cf-go" aria-label="Cotizar vida y ahorro" style="background:#0C1E42;color:#FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+      </div>
+      <div style="font-size:13px;font-weight:700;letter-spacing:.2px;margin:18px 0 6px;color:rgba(12,30,66,.7)">Vida / Ahorro</div>
+      <h3 style="margin:0 0 10px;font-family:Chivo,sans-serif;font-size:25px;line-height:1.12;font-weight:900">Protege a quienes dependen de ti y construye tu ahorro.</h3>
+      <p style="margin:0;font-size:14.5px;line-height:1.5;color:rgba(12,30,66,.7)">Seguros de vida y planes de ahorro para el retiro o la educación de tus hijos, a la medida de tu etapa de vida.</p>
+      <ul style="list-style:none;margin:auto 0 0;padding:12px 16px;border-radius:14px;background:#EEF3F9;font-size:14px;font-weight:600"><li style="display:flex;gap:10px;align-items:center;padding:7px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0C1E42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Seguro de vida individual</span></li><li style="display:flex;gap:10px;align-items:center;padding:7px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0C1E42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Ahorro para el retiro</span></li><li style="display:flex;gap:10px;align-items:center;padding:7px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0C1E42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Ahorro para la educación</span></li></ul>
+    </article>
+    <article class="cf-card" data-i="2" aria-roledescription="tarjeta" aria-label="Automóvil" style="background:#264370;color:#FFFFFF;border:1px solid rgba(137,221,143,.35)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 22.5v-6l4-7.5h17.5l5.5 7.5v6h-2.5"/><path d="M5.5 22.5h-3"/><path d="M12.5 22.5h7"/><path d="M6.5 16.5l2.8-4.8h13.2l3.6 4.8z"/><circle cx="9" cy="22.5" r="3.5"/><circle cx="9" cy="22.5" r="1"/><circle cx="23" cy="22.5" r="3.5"/><circle cx="23" cy="22.5" r="1"/></svg>
+        <a href="#chat" data-open-chat class="cf-go" aria-label="Cotizar auto" style="background:#89DD8F;color:#0C1E42"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+      </div>
+      <div style="font-size:13px;font-weight:700;letter-spacing:.2px;margin:18px 0 6px;color:rgba(255,255,255,.78)">Automóvil</div>
+      <h3 style="margin:0 0 10px;font-family:Chivo,sans-serif;font-size:25px;line-height:1.12;font-weight:900">Tu auto asegurado y un asesor cuando chocas.</h3>
+      <p style="margin:0;font-size:14.5px;line-height:1.5;color:rgba(255,255,255,.78)">Comparamos coberturas y precios entre aseguradoras, y te guiamos desde el reporte del siniestro hasta la reparación.</p>
+      <ul style="list-style:none;margin:auto 0 0;padding:12px 16px;border-radius:14px;background:rgba(12,30,66,.45);font-size:14px;font-weight:600"><li style="display:flex;gap:10px;align-items:center;padding:7px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Autos y motocicletas</span></li><li style="display:flex;gap:10px;align-items:center;padding:7px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Comparativo entre aseguradoras</span></li><li style="display:flex;gap:10px;align-items:center;padding:7px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Acompañamiento en el siniestro</span></li></ul>
+    </article>
+    <article class="cf-card" data-i="3" aria-roledescription="tarjeta" aria-label="Hogar" style="background:#89DD8F;color:#0C1E42">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#0C1E42" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 14L16 3l13.5 11v15.5h-27z"/><path d="M6.5 15.8L16 8l9.5 7.8v13.7"/><path d="M6.5 29.5V15.8"/><path d="M12.5 29.5v-7a3.5 3.5 0 0 1 7 0v7"/></svg>
+        <a href="#chat" data-open-chat class="cf-go" aria-label="Cotizar hogar" style="background:#0C1E42;color:#89DD8F"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+      </div>
+      <div style="font-size:13px;font-weight:700;letter-spacing:.2px;margin:18px 0 6px;color:rgba(12,30,66,.72)">Hogar</div>
+      <h3 style="margin:0 0 10px;font-family:Chivo,sans-serif;font-size:25px;line-height:1.12;font-weight:900">Tu casa y lo que hay dentro, protegidos.</h3>
+      <p style="margin:0;font-size:14.5px;line-height:1.5;color:rgba(12,30,66,.72)">Coberturas para el inmueble y sus contenidos ante daños y robo, más responsabilidad civil, según la póliza.</p>
+      <ul style="list-style:none;margin:auto 0 0;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.55);font-size:14px;font-weight:600"><li style="display:flex;gap:10px;align-items:center;padding:7px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0C1E42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Casa propia o rentada</span></li><li style="display:flex;gap:10px;align-items:center;padding:7px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0C1E42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Contenidos y equipo</span></li><li style="display:flex;gap:10px;align-items:center;padding:7px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0C1E42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Responsabilidad civil familiar</span></li></ul>
+    </article>
+    <article class="cf-card" data-i="4" aria-roledescription="tarjeta" aria-label="Viajes" style="background:#FFFFFF;color:#0C1E42">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#0C1E42" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="10" width="26" height="19" rx="4"/><rect x="7" y="14" width="18" height="11" rx="1.5"/><path d="M11 10V7.5a5 5 0 0 1 10 0V10"/><path d="M14 10V7.8a2 2 0 0 1 4 0V10"/></svg>
+        <a href="#chat" data-open-chat class="cf-go" aria-label="Cotizar viaje" style="background:#0C1E42;color:#FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+      </div>
+      <div style="font-size:13px;font-weight:700;letter-spacing:.2px;margin:18px 0 6px;color:rgba(12,30,66,.7)">Viajes</div>
+      <h3 style="margin:0 0 10px;font-family:Chivo,sans-serif;font-size:25px;line-height:1.12;font-weight:900">Viaja sin miedo a una emergencia lejos de casa.</h3>
+      <p style="margin:0;font-size:14.5px;line-height:1.5;color:rgba(12,30,66,.7)">Cobertura por enfermedad, accidentes y emergencias durante el periodo y en el destino de tu viaje.</p>
+      <ul style="list-style:none;margin:auto 0 0;padding:12px 16px;border-radius:14px;background:#EEF3F9;font-size:14px;font-weight:600"><li style="display:flex;gap:10px;align-items:center;padding:7px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0C1E42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Viajes nacionales e internacionales</span></li><li style="display:flex;gap:10px;align-items:center;padding:7px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0C1E42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Emergencias médicas</span></li><li style="display:flex;gap:10px;align-items:center;padding:7px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0C1E42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Por periodo de viaje</span></li></ul>
+    </article>
+    <article class="cf-card" data-i="5" aria-roledescription="tarjeta" aria-label="Empresas" style="background:#264370;color:#FFFFFF;border:1px solid rgba(137,221,143,.35)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 29.5V3h24v26.5"/><path d="M8 29.5V7h16v22.5"/><path d="M2 29.5h28"/><path d="M13 29.5v-6a3 3 0 0 1 6 0v6"/><path d="M12 12h8M12 17h8"/></svg>
+        <a href="#chat" data-open-chat class="cf-go" aria-label="Agenda una revisión" style="background:#89DD8F;color:#0C1E42"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+      </div>
+      <div style="font-size:13px;font-weight:700;letter-spacing:.2px;margin:18px 0 6px;color:rgba(255,255,255,.78)">Empresas</div>
+      <h3 style="margin:0 0 10px;font-family:Chivo,sans-serif;font-size:25px;line-height:1.12;font-weight:900">Prestaciones y protección para tu negocio.</h3>
+      <p style="margin:0;font-size:14.5px;line-height:1.5;color:rgba(255,255,255,.78)">Gastos médicos colectivos para tu equipo, flotillas y seguros de daños, con un asesor que conoce tu operación.</p>
+      <ul style="list-style:none;margin:auto 0 0;padding:12px 16px;border-radius:14px;background:rgba(12,30,66,.45);font-size:14px;font-weight:600"><li style="display:flex;gap:10px;align-items:center;padding:7px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Gastos médicos colectivos</span></li><li style="display:flex;gap:10px;align-items:center;padding:7px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Flotillas</span></li><li style="display:flex;gap:10px;align-items:center;padding:7px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Seguros de daños</span></li></ul>
+    </article>
+  </div>
+  <div style="display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 28px">
+    <button type="button" id="cf-prev" class="cf-nav" aria-label="Seguro anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <span id="cf-count" style="font-size: 15px; font-weight: 600; letter-spacing: 1px; color: rgba(255,255,255,.8); min-width: 64px; text-align: center">01 / 06</span>
+    <button type="button" id="cf-next" class="cf-nav" aria-label="Seguro siguiente"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
 </section>
 
@@ -324,28 +351,42 @@ html{scroll-behavior:smooth}
     }, 2200);
   }, 3150);
 
-  // ---------- Selector de seguros ----------
-  const DATA = {
-    gmm: { kicker: 'Planes nacionales e internacionales', title: 'Que una enfermedad no se convierta en un problema financiero.', text: 'Cubre gastos hospitalarios, honorarios médicos, cirugías, medicamentos, estudios de laboratorio e imagen y rehabilitación por accidente o enfermedad, según el plan que elijas.', cta: 'Cotizar gastos médicos', points: ['Planes con cobertura en México o en el extranjero', 'Revisamos tu póliza actual antes de cambiar', 'Te ayudamos con reembolsos y programación de cirugías'] },
-    vida: { kicker: 'Protección y patrimonio', title: 'Protege a quienes dependen de ti y construye tu ahorro.', text: 'Seguros de vida y planes de ahorro para el retiro o la educación de tus hijos, con la suma asegurada y el plazo que se ajustan a tu etapa de vida.', cta: 'Cotizar vida y ahorro', points: ['Seguro de vida individual', 'Planes de ahorro para el retiro', 'Ahorro para la educación'] },
-    auto: { kicker: 'Autos y motocicletas', title: 'Tu auto asegurado y un asesor cuando chocas.', text: 'Comparamos coberturas y precios entre aseguradoras para tu auto o motocicleta, y te guiamos desde el reporte del siniestro hasta la reparación.', cta: 'Cotizar auto', points: ['Autos particulares y motocicletas', 'Comparativo entre aseguradoras', 'Acompañamiento en el siniestro'] },
-    hogar: { kicker: 'Casa y contenidos', title: 'Tu casa y lo que hay dentro, protegidos.', text: 'Coberturas para el inmueble y sus contenidos ante daños y robo, más responsabilidad civil, según la póliza que contrates.', cta: 'Cotizar hogar', points: ['Casa propia o rentada', 'Contenidos y equipo', 'Responsabilidad civil familiar'] },
-    viaje: { kicker: 'Asistencia en viaje', title: 'Viaja sin miedo a una emergencia lejos de casa.', text: 'Cobertura por enfermedad, accidentes y emergencias durante el periodo y en el destino de tu viaje.', cta: 'Cotizar viaje', points: ['Viajes nacionales e internacionales', 'Emergencias médicas y accidentes', 'Contratación por periodo de viaje'] },
-    empresa: { kicker: 'Para tu empresa', title: 'Prestaciones y protección para tu negocio.', text: 'Gastos médicos colectivos como prestación para tu equipo, seguros de flotillas y de daños, con un asesor que conoce tu operación.', cta: 'Agenda una revisión', points: ['Gastos médicos colectivos', 'Flotillas', 'Seguros de daños'] }
-  };
-  const pointsBox = document.getElementById('p-points');
-  const pointTpl = pointsBox.firstElementChild.cloneNode(true);
-  document.querySelectorAll('[data-pick]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const d = DATA[btn.dataset.pick];
-      document.querySelectorAll('[data-pick]').forEach((b) => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
-      document.getElementById('p-kicker').textContent = d.kicker;
-      document.getElementById('p-title').textContent = d.title;
-      document.getElementById('p-text').textContent = d.text;
-      document.getElementById('p-cta').textContent = d.cta;
-      pointsBox.replaceChildren(...d.points.map((p) => { const n = pointTpl.cloneNode(true); n.querySelector('span').textContent = p; return n; }));
+  // ---------- Tarjetas de seguros (carrusel en abanico) ----------
+  const cf = document.getElementById('cf');
+  const cards = [...cf.querySelectorAll('.cf-card')];
+  const count = document.getElementById('cf-count');
+  let active = 2;
+  const pad = (n) => String(n).padStart(2, '0');
+  function layout() {
+    const small = window.innerWidth < 700;
+    const step = small ? 150 : 250;
+    cards.forEach((c, i) => {
+      const d = i - active, a = Math.abs(d);
+      const x = d * step - Math.sign(d) * Math.max(0, a - 1) * (small ? 40 : 70);
+      c.style.transform = 'translateX(' + x + 'px) translateZ(' + (-a * 140) + 'px) rotateY(' + (-d * 16) + 'deg)';
+      c.style.opacity = a > 2 ? 0 : 1;
+      c.style.filter = a ? 'brightness(' + (1 - a * 0.22) + ') saturate(.8)' : 'none';
+      c.style.pointerEvents = a > 2 ? 'none' : 'auto';
+      c.style.zIndex = 20 - a;
+      c.classList.toggle('is-active', a === 0);
+      c.setAttribute('aria-hidden', a ? 'true' : 'false');
+      c.querySelectorAll('a').forEach((l) => { l.tabIndex = a ? -1 : 0; });
     });
+    count.textContent = pad(active + 1) + ' / ' + pad(cards.length);
+  }
+  const go = (i) => { active = Math.max(0, Math.min(cards.length - 1, i)); layout(); };
+  cards.forEach((c, i) => {
+    c.addEventListener('mouseenter', () => { if (window.matchMedia('(hover: hover)').matches) go(i); });
+    c.addEventListener('click', (e) => { if (i !== active) { e.preventDefault(); e.stopPropagation(); go(i); } }, true);
   });
+  document.getElementById('cf-prev').addEventListener('click', () => go(active - 1));
+  document.getElementById('cf-next').addEventListener('click', () => go(active + 1));
+  cf.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') go(active - 1); if (e.key === 'ArrowRight') go(active + 1); });
+  let sx = null;
+  cf.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  cf.addEventListener('touchend', (e) => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) go(active + (dx < 0 ? 1 : -1)); sx = null; });
+  window.addEventListener('resize', layout);
+  layout();
 
   // ---------- Chat de Sofi ----------
   const pop = document.getElementById('chatpop');
