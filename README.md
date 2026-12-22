@@ -20,3 +20,12 @@ En Project → Settings → Environment Variables:
   La plantilla debe estar aprobada en español (es_MX) con 2 variables: {{1}} área, {{2}} resumen.
 
 Pendiente antes de publicar: cifras entre corchetes ([XX] años, clave CNSF, reseñas), fotos de artículos y aviso de privacidad.
+
+## Sofi con IA (dudas libres)
+
+Los datos de la cotización se piden con botones. Cuando el cliente escribe una duda, `api/sofi.js` la contesta con IA (Claude) y el chat retoma la pregunta donde iba. Las dudas también llegan en el correo del aviso.
+
+- `ANTHROPIC_API_KEY`: clave de https://console.anthropic.com. Sin ella, Sofi responde que la duda se la pasa al asesor.
+- `SOFI_MODEL` (opcional): por defecto `claude-haiku-5-5`.
+
+Reglas de la IA: no da precios ni promete coberturas, no pide datos de salud ni bancarios, dice que es asistente virtual si se lo preguntan. Recomendado: poner un límite de gasto mensual en la consola de Anthropic.

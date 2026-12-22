@@ -17,18 +17,19 @@
 const FIELDS = [
   ['Nombre', 'nombre'], ['Seguro', 'tipo'], ['Para', 'paraQuien'], ['Edad / unidades', 'edad'],
   ['C.P.', 'cp'], ['Póliza actual', 'polizaDet'], ['Vence', 'vence'], ['Quiere contratar', 'urgencia'],
-  ['Le importa más', 'prioridad'], ['WhatsApp', 'whats'], ['Correo', 'correo'], ['Horario', 'horario']
+  ['Le importa más', 'prioridad'], ['WhatsApp', 'whats'], ['Correo', 'correo'], ['Horario', 'horario'],
+  ['Dudas que preguntó', 'dudas']
 ];
 const PRIORITY_COLORS = { Alta: '#C62828', Media: '#E8A317', Baja: '#5B6B85' };
 
-const clean = (v) => String(v == null ? '' : v).replace(/[<>]/g, '').slice(0, 200);
+const clean = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').slice(0, n || 200);
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ ok: false });
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
   const area = clean(body.area) || 'Seguros';
-  const lines = FIELDS.map(([label, key]) => [label, clean(body[key]) || '—']);
+  const lines = FIELDS.map(([label, key]) => [label, clean(body[key], key === 'dudas' ? 700 : 200) || '—']);
   if (!body.polizaDet && body.poliza) lines[5][1] = body.poliza.startsWith('No') ? 'No tiene' : 'Sí';
   if (!body.polizaDet) lines[6][1] = 'No aplica';
   const prioridad = ['Alta', 'Media', 'Baja'].includes(body.prioridadLead) ? body.prioridadLead : 'Media';

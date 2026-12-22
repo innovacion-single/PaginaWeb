@@ -401,7 +401,7 @@ html{scroll-behavior:smooth}
   const input = document.getElementById('chat-input');
   const sendBtn = document.getElementById('chat-send');
   const backBtn = document.getElementById('chat-back');
-  let started = false, done = false, step = null, data = {}, timers = [], answered = [];
+  let started = false, done = false, step = null, data = {}, timers = [], answered = [], dudas = [], aiHist = [], aiBusy = false;
 
   const AREAS = {
     'Gastos médicos': 'Gastos Médicos', 'Vida / Ahorro': 'Vida y Ahorro', 'Auto': 'Autos',
@@ -409,7 +409,7 @@ html{scroll-behavior:smooth}
   };
   const isEmp = () => data.paraQuien === 'Para mi empresa' || data.tipo === 'Empresa';
   const STEPS = {
-    inicio: () => ({ text: 'Hola, soy Sofi, la asistente virtual de Single.\nTe ayudo a reunir lo necesario para tu cotización y en unos minutos te contacta un asesor de nuestro equipo.\n\n¿Qué seguro estás buscando?', key: 'tipo', options: Object.keys(AREAS), next: () => 'paraQuien' }),
+    inicio: () => ({ text: 'Hola, soy Sofi, la asistente virtual de Single.\nTe ayudo a reunir lo necesario para tu cotización y en unos minutos te contacta un asesor de nuestro equipo. Si tienes alguna duda, escríbemela cuando quieras.\n\n¿Qué seguro estás buscando?', key: 'tipo', options: Object.keys(AREAS), next: () => 'paraQuien' }),
     paraQuien: () => ({ text: (answered.some((a) => a.key === 'tipo') ? 'Perfecto. ' : '') + '¿Es para ti, para tu familia o para tu empresa?', key: 'paraQuien', options: ['Para mí', 'Para mi familia', 'Para mi empresa'], next: () => 'poliza' }),
     poliza: () => ({ text: '¿Actualmente tienes una póliza de este seguro?', key: 'poliza', options: ['Sí, ya tengo una', 'No, sería la primera'], next: (v) => (v.startsWith('Sí') ? 'polizaDet' : 'prioridad') }),
     polizaDet: () => ({ text: '¿Con qué aseguradora la tienes?', key: 'polizaDet', input: 'Ej. GNP', next: () => 'vence' }),
@@ -433,7 +433,7 @@ html{scroll-behavior:smooth}
   const scroll = () => { log.scrollTop = log.scrollHeight; };
   const bubble = (cls, text) => { const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; log.appendChild(d); scroll(); };
   const clearOptions = () => log.querySelectorAll('.opts').forEach((o) => o.remove());
-  const setInput = (ph) => { input.disabled = !ph; sendBtn.disabled = !ph; input.placeholder = ph || 'Elige una opción'; if (ph) input.focus(); };
+  const setInput = (ph, off) => { input.disabled = !!off; sendBtn.disabled = !!off; input.placeholder = ph || 'Elige una opción o escribe tu duda'; if (ph && !off) input.focus(); };
   const syncBack = () => { backBtn.disabled = done || answered.length === 0; };
 
   function controls(id) {
@@ -464,12 +464,12 @@ html{scroll-behavior:smooth}
   }
 
   function ask(id) {
-    step = null; setInput(null); syncBack();
+    step = null; setInput(null, true); syncBack();
     typing(() => {
       if (id === 'fin') { finish(); return; }
       const st = STEPS[id]();
       bubble('bot', st.text);
-      if (!st.key) { done = true; syncBack(); return; }
+      if (!st.key) { done = true; syncBack(); setInput('Escribe tu duda'); return; }
       answered.mark = log.children.length;
       controls(id);
     });
@@ -479,7 +479,7 @@ html{scroll-behavior:smooth}
     if (!step || !val) return;
     const st = STEPS[step]();
     answered.push({ id: step, key: st.key, mark: answered.mark });
-    clearOptions(); setInput(null);
+    clearOptions(); setInput(null, true);
     bubble('usr', val);
     data[st.key] = val;
     step = null;
@@ -499,12 +499,12 @@ html{scroll-behavior:smooth}
   function start(tipo) {
     clearTimers();
     log.replaceChildren();
-    data = {}; answered = []; step = null; done = false; started = true;
-    setInput(null); syncBack();
+    data = {}; answered = []; dudas = []; aiHist = []; aiBusy = false; step = null; done = false; started = true;
+    setInput(null, true); syncBack();
     if (tipo && AREAS[tipo]) {
       data.tipo = tipo;
       typing(() => {
-        bubble('bot', 'Hola, soy Sofi, la asistente virtual de Single.\nVeo que te interesa un seguro de ' + PHRASE[tipo] + '. Te hago unas preguntas rápidas y en unos minutos te contacta un asesor de nuestro equipo.');
+        bubble('bot', 'Hola, soy Sofi, la asistente virtual de Single.\nVeo que te interesa un seguro de ' + PHRASE[tipo] + '. Te hago unas preguntas rápidas y en unos minutos te contacta un asesor de nuestro equipo. Si tienes alguna duda, escríbemela cuando quieras.');
         later(() => ask('paraQuien'), 300);
       });
     } else {
@@ -522,13 +522,66 @@ html{scroll-behavior:smooth}
     done = true; syncBack();
     const area = AREAS[data.tipo] || 'Seguros';
     data.prioridadLead = priority();
+    if (dudas.length) data.dudas = dudas.join(' | ');
     bubble('bot', 'Listo, ' + data.nombre + '. Ya le pasé tus datos a nuestro equipo de ' + area + '. Un asesor te contactará por WhatsApp en el horario que elegiste.\n\nGracias por confiar en Single.');
+    setInput('Escribe tu duda');
     try {
       await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ area }, data)) });
     } catch (e) { /* sin conexión: el aviso no se envía */ }
   }
 
-  form.addEventListener('submit', (e) => { e.preventDefault(); const v = input.value.trim(); input.value = ''; answer(v); });
+  // ---------- Dudas libres: las contesta la IA (api/sofi.js) ----------
+  const ASK_RE = /^(qu[eé]|c[oó]mo|cu[aá]nto|cu[aá]nta|cu[aá]l|cu[aá]les|por ?qu[eé]|d[oó]nde|cu[aá]ndo|puedo|tienen|hay|se puede|me pueden|me cubre|cubre|incluye|eres)\b/i;
+  const isQuestion = (v) => /[?¿]/.test(v) || (ASK_RE.test(v) && v.split(/\s+/).length > 2);
+  const FALLBACK = 'Buena pregunta. Se la paso a tu asesor para que te la responda con detalle cuando te contacte.';
+
+  async function askAI(q) {
+    if (aiBusy) return;
+    aiBusy = true;
+    const cur = step; step = null;
+    clearOptions(); setInput(null, true); syncBack();
+    bubble('usr', q);
+    dudas.push(q.slice(0, 160));
+    const t = document.createElement('div');
+    t.className = 'msg bot typing'; t.style.cssText = 'display:flex;gap:5px;padding:13px 16px';
+    t.setAttribute('aria-label', 'Escribiendo');
+    t.innerHTML = '<span class="dot"></span><span class="dot" style="animation-delay:.2s"></span><span class="dot" style="animation-delay:.4s"></span>';
+    log.appendChild(t); scroll();
+    let a = FALLBACK;
+    if (aiHist.length < 8) {
+      try {
+        const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 15000);
+        const r = await fetch('/api/sofi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal, body: JSON.stringify({ q, tipo: data.tipo || '', history: aiHist }) });
+        clearTimeout(to);
+        const j = await r.json();
+        if (j && j.ok && j.a) { a = j.a; aiHist.push({ q, a }); }
+      } catch (e) { /* sin IA: se queda la respuesta de respaldo */ }
+    } else {
+      a = 'Esa y cualquier otra duda te la resuelve tu asesor con todo detalle cuando te contacte.';
+    }
+    t.remove();
+    bubble('bot', a);
+    aiBusy = false;
+    if (cur) {
+      later(() => { bubble('bot', 'Sigamos con tu cotización. ' + ((tx) => tx.includes('¿') ? tx.slice(tx.lastIndexOf('¿')) : tx.split('\n').pop())(STEPS[cur]().text)); controls(cur); }, 500);
+    } else {
+      syncBack(); setInput(done ? 'Escribe tu duda' : null, !done);
+    }
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = input.value.trim(); if (!v || aiBusy) return;
+    input.value = '';
+    if (step) {
+      const st = STEPS[step]();
+      if (st.options) {
+        const hit = st.options.find((o) => o.toLowerCase() === v.toLowerCase());
+        if (hit) answer(hit); else askAI(v);
+      } else if (isQuestion(v)) askAI(v);
+      else answer(v);
+    } else if (done) askAI(v);
+  });
   backBtn.addEventListener('click', back);
   document.getElementById('chat-reset').addEventListener('click', () => start(null));
 
