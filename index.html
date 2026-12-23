@@ -41,6 +41,7 @@ a{color:#89DD8F;text-decoration:none}a:hover{color:#FFFFFF}
 input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #89DD8F;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none !important}.wd{transition:none}.intro{display:none}.d{stroke-dashoffset:0}.r{opacity:1}}
 @media (max-width:860px){.ha-r{right:-150px !important;top:-60px !important;height:440px !important}.ha-l{left:-235px !important;top:520px !important;height:620px !important}}
+@media (max-width:860px){.sc1{border-right:0 !important;padding:24px 0 0 !important}.sc2{padding:20px 0 0 !important}#nosotros>.g2{gap:48px !important}}
 @media (max-width:860px){.g2{grid-template-columns:1fr !important}.g3{grid-template-columns:1fr !important}.g4{grid-template-columns:1fr 1fr !important}.hm{display:none !important}.h1{font-size:26px !important}}
 </style>
 <style>
@@ -195,28 +196,33 @@ html{scroll-behavior:smooth}
 </section>
 
 <!-- CÓMO TRABAJAMOS -->
-<section id="nosotros" style="background: rgba(38,67,112,.28); border-top: 1px solid rgba(38,67,112,.55); border-bottom: 1px solid rgba(38,67,112,.55)">
-  <div style="max-width: 1240px; margin: 0 auto; padding: 104px 32px">
-    <div class="g2" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; margin-bottom: 64px">
-      <h2 style="margin: 0; font-family: Chivo, sans-serif; font-weight: 900; font-size: 46px; line-height: 1.08; letter-spacing: -1px">Un solo asesor contigo, de la cotización al siniestro.</h2>
-      <div style="border: 1.5px solid #89DD8F; border-radius: 14px; padding: 32px 36px; font-size: 17px; font-weight: 600; line-height: 1.65">Somos una empresa que provee asesoría integral en prevención de riesgos, venta de seguros y atención a siniestros a toda persona o empresa que requiera proteger su patrimonio, salud, vida y bienestar. <span style="color: #89DD8F">Conócenos, estamos para servirte.</span></div>
+<section id="nosotros" style="position:relative;overflow:hidden;padding:112px 0;background:rgba(38,67,112,.28)">
+  <div class="g2" style="max-width:1240px;margin:0 auto;padding:0 32px;display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:96px;align-items:center">
+    <div>
+      <p style="margin:0 0 22px;font-size:13px;font-weight:700;letter-spacing:.16em;color:#89DD8F">ASÍ SE VE UN SINIESTRO CON SINGLE</p>
+      <h2 style="margin:0 0 28px;font-weight:900;font-size:clamp(34px,4vw,52px);line-height:1.03;letter-spacing:-1.4px">Un solo asesor contigo, de la cotización al siniestro.</h2>
+      <p style="margin:0 0 40px;font-size:17px;line-height:1.65;color:rgba(255,255,255,.75);max-width:560px">Somos una empresa que provee asesoría integral en prevención de riesgos, venta de seguros y atención a siniestros a toda persona o empresa que requiera proteger su patrimonio, salud, vida y bienestar.</p>
+      <div class="g2" style="display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #264370">
+        <div class="sc1" style="padding:24px 28px 0 0;border-right:1px solid #264370">
+          <p style="margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.12em;color:rgba(255,255,255,.5)">SIN ASESOR</p>
+          <p style="margin:0;font-size:17px;line-height:1.55;color:rgba(255,255,255,.6)">Llamas a un 800, esperas en línea y repites tu número de póliza tres veces.</p>
+        </div>
+        <div class="sc2" style="padding:24px 0 0 28px">
+          <p style="margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.12em;color:#89DD8F">CON SINGLE</p>
+          <p style="margin:0;font-size:17px;line-height:1.55">Le escribes a tu asesor. Él reporta, da seguimiento y te avisa hasta el pago.</p>
+        </div>
+      </div>
     </div>
-    <div class="g3" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
-      <div class="lift" style="border: 1px solid #264370; border-radius: 20px; padding: 32px; background: #0C1E42">
-        <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><g fill="none" stroke="#89DD8F" stroke-width="3"><path d="M46 50V25A19 19 0 0 0 8 25v25"></path><path d="M38 50V25a11 11 0 0 0-22 0v25"></path></g><text x="27" y="44" text-anchor="middle" fill="#FFFFFF" font-family="Chivo" font-weight="900" font-size="16">1</text></svg>
-        <h3 style="margin: 20px 0 8px; font-family: Chivo, sans-serif; font-size: 23px">Escuchamos</h3>
-        <p style="margin: 0; color: rgba(255,255,255,.78); font-size: 16px">Entendemos a quién quieres proteger, qué ya tienes contratado y cuánto puedes invertir.</p>
+    <div style="position:relative">
+      <svg class="hm" viewBox="-8 -8 294 547" aria-hidden="true" style="height:620px;width:auto;position:absolute;right:-190px;top:-90px"><g fill="none" stroke="#264370" stroke-width="13"><path d="M269 245V139A130 130 0 0 0 9 139V270H269V392A130 130 0 0 1 9 392V296"/><path d="M237 245V139A98 98 0 0 0 41 139V245"/><path d="M205 245V139A66 66 0 0 0 73 139V245"/><path d="M237 296V392A98 98 0 0 1 41 392V296"/><path d="M205 296V392A66 66 0 0 1 73 392V296"/></g></svg>
+      <div style="position:relative;background:#EFEAE2;border-radius:28px;overflow:hidden;border:8px solid #081530;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)">
+        <div style="background:#0C1E42;padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #264370">
+          <div style="width:40px;height:40px;border-radius:50%;background:#89DD8F;color:#0C1E42;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px">AS</div>
+          <div><div style="font-weight:700;font-size:16px">[Nombre del asesor] · Single</div><div style="font-size:12px;color:#89DD8F">en línea</div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;padding:12px 14px 20px;min-height:430px"><div style="align-self:flex-end;max-width:78%;background:#D9FDD3;color:#111B21;border-radius:10px 10px 2px 10px;padding:8px 12px 6px;font-size:15px;line-height:1.4;margin-top:10px">Me acaban de chocar en López Mateos, ¿qué hago?<div style="text-align:right;font-size:11px;color:#667781;margin-top:2px">23:41 ✓✓</div></div><div style="align-self:flex-start;max-width:78%;background:#FFFFFF;color:#111B21;border-radius:10px 10px 10px 2px;padding:8px 12px 6px;font-size:15px;line-height:1.4;margin-top:10px;box-shadow:0 1px 1px rgba(0,0,0,.08)">¿Están todos bien? No muevas el auto ni firmes nada con el otro conductor.<div style="text-align:right;font-size:11px;color:#667781;margin-top:2px">23:42</div></div><div style="align-self:flex-start;max-width:78%;background:#FFFFFF;color:#111B21;border-radius:10px 10px 10px 2px;padding:8px 12px 6px;font-size:15px;line-height:1.4;margin-top:4px;box-shadow:0 1px 1px rgba(0,0,0,.08)">Ya reporté a tu aseguradora. El ajustador va en camino, llega en unos 30 min.<div style="text-align:right;font-size:11px;color:#667781;margin-top:2px">23:43</div></div><div style="align-self:flex-end;max-width:78%;background:#D9FDD3;color:#111B21;border-radius:10px 10px 2px 10px;padding:8px 12px 6px;font-size:15px;line-height:1.4;margin-top:10px">Ok, gracias. Aquí espero<div style="text-align:right;font-size:11px;color:#667781;margin-top:2px">23:44 ✓✓</div></div><div style="align-self:center;background:#E1F2FB;color:#54656F;font-size:12px;border-radius:7px;padding:4px 10px;margin:14px 0 4px">HOY</div><div style="align-self:flex-start;max-width:78%;background:#FFFFFF;color:#111B21;border-radius:10px 10px 10px 2px;padding:8px 12px 6px;font-size:15px;line-height:1.4;margin-top:10px;box-shadow:0 1px 1px rgba(0,0,0,.08)">Buen día. Tu auto entra al taller el jueves. Yo sigo el trámite y te aviso cada avance.<div style="text-align:right;font-size:11px;color:#667781;margin-top:2px">9:10</div></div></div>
       </div>
-      <div class="lift" style="border: 1px solid #264370; border-radius: 20px; padding: 32px; background: #0C1E42">
-        <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><g fill="none" stroke="#89DD8F" stroke-width="3"><path d="M46 50V25A19 19 0 0 0 8 25v25"></path><path d="M38 50V25a11 11 0 0 0-22 0v25"></path></g><text x="27" y="44" text-anchor="middle" fill="#FFFFFF" font-family="Chivo" font-weight="900" font-size="16">2</text></svg>
-        <h3 style="margin: 20px 0 8px; font-family: Chivo, sans-serif; font-size: 23px">Comparamos</h3>
-        <p style="margin: 0; color: rgba(255,255,255,.78); font-size: 16px">Revisamos coberturas, deducibles y exclusiones de varias aseguradoras y te las explicamos lado a lado.</p>
-      </div>
-      <div class="lift" style="border: 1px solid #264370; border-radius: 20px; padding: 32px; background: #0C1E42">
-        <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><g fill="none" stroke="#89DD8F" stroke-width="3"><path d="M46 50V25A19 19 0 0 0 8 25v25"></path><path d="M38 50V25a11 11 0 0 0-22 0v25"></path></g><text x="27" y="44" text-anchor="middle" fill="#FFFFFF" font-family="Chivo" font-weight="900" font-size="16">3</text></svg>
-        <h3 style="margin: 20px 0 8px; font-family: Chivo, sans-serif; font-size: 23px">Te acompañamos</h3>
-        <p style="margin: 0; color: rgba(255,255,255,.78); font-size: 16px">En renovaciones, cambios y siniestros, el mismo equipo da seguimiento con la aseguradora por ti.</p>
-      </div>
+      <p style="position:relative;margin:14px 0 0;font-size:12px;color:rgba(255,255,255,.45);text-align:center">Conversación de ejemplo.</p>
     </div>
   </div>
 </section>
